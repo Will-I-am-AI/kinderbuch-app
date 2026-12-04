@@ -11,7 +11,11 @@ Mobile, statische Web-App für Kinderbücher. Sie bietet Buchauswahl, Buchdetail
 5. Nur dann `audio` eintragen, wenn eine echte Audiodatei vorhanden ist.
 6. Quizfragen werden pro Buch im Feld `quiz` verwaltet.
 
-Die beiden Hunde-Crew-Titel sind bereits angelegt. Ihre früheren Chat-Dateien waren in diesem Arbeitskontext nicht mehr abrufbar; deshalb sind Lesen und Quiz dort zunächst deaktiviert.
+Hunde-Crew Teil 2 wurde aus dem Originalchat importiert: 30 Buchseiten und die vollständige PDF. Teil 1 ist angelegt; dessen Datei wird noch ergänzt.
+
+## Designvorlage
+
+`assets/design/app-vorlage.png` ist das im Chat „Buchanfang schreiben“ bestätigte Mockup mit Anleitung statt Über-uns. Die App übernimmt dessen dunkelblaue Nachtgestaltung, goldene Menüschilder, hellblaue Buchkarten und echte Buchcover. Der Bildausschnitt im Startseitenkopf stammt unmittelbar aus dieser Vorlage. Hörbücher sind mangels echter Audiodateien weiterhin deaktiviert.
 
 ## Lokal ansehen
 

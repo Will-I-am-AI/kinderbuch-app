@@ -25,6 +25,7 @@ function go(route) {
 }
 
 function bookCover(book, large = false) {
+  if (book.coverImage) return `<img class="book-cover real-cover${large ? " large" : ""}" src="${book.coverImage}" alt="Cover: ${escapeHtml(book.title)}" />`;
   return `<div class="book-cover${large ? " large" : ""}" style="--cover:${book.cover}">
     <span>${escapeHtml(book.series)}</span>
     <strong>${escapeHtml(book.shortTitle)}</strong>
@@ -47,12 +48,9 @@ function bookCard(book) {
 
 function homeView() {
   const featured = books.find((book) => book.available);
-  return `<section class="view">
-    <div class="hero">
-      <p class="eyebrow">Die drei Punkte</p>
-      <h1>Unsere<br>Bücherwelt</h1>
-      <p class="lead">Geschichten entdecken, spannende Fälle lesen und dein Wissen im Quiz testen.</p>
-      <span class="hero-badge">● ${books.length} Bücher in der Bibliothek</span>
+  return `<section class="view home-view">
+    <div class="hero" role="img" aria-label="Die drei Punkte: Drei Freundinnen in einer sternenklaren Abendlandschaft">
+      <h1 class="visually-hidden">Die drei Punkte – Unsere Bücherwelt</h1>
     </div>
     <div class="action-grid" aria-label="Was möchtest du machen?">
       <button class="action-card" data-route="books"><span class="emoji">📖</span><strong>Bücher lesen</strong><small>Wähle deine Geschichte</small></button>
@@ -87,7 +85,7 @@ function detailView(book) {
       <button class="primary-action secondary" disabled title="Es wurde keine echte Audiodatei gefunden"><span>🎧 Hören</span><span>Noch nicht verfügbar</span></button>
       <button class="primary-action secondary" data-action="quiz" data-id="${book.id}" ${book.quiz.length ? "" : "disabled"}><span>★ Quiz</span><span>${book.quiz.length ? "Starten" : "Folgt"}</span></button>
     </div>
-    ${book.pdf ? "" : `<p class="notice"><strong>Originaldatei fehlt:</strong> Die frühere Chat-Datei ist in diesem Projekt nicht mehr abrufbar. Sobald die PDF in <code>assets/books</code> ergänzt und im Datensatz eingetragen wird, wird Lesen automatisch aktiv.</p>`}
+    ${book.pdf ? "" : `<p class="notice">Dieses Buch ist bald auch hier lesbar. Die Buchdatei wird noch ergänzt.</p>`}
     <p class="notice"><strong>Hörbuch:</strong> Für dieses Buch liegt keine echte Audiodatei vor. Deshalb bleibt Hören bewusst deaktiviert.</p>
   </section>`;
 }
@@ -111,7 +109,7 @@ function readerView(book) {
 }
 
 function audioView() {
-  return `<section class="view"><p class="eyebrow">Bücher hören</p><h1>Hier wird bald vorgelesen</h1><p class="lead">Im Projekt wurden keine echten Hörbuchdateien gefunden. Deshalb zeigen wir keine erfundenen Aufnahmen an.</p><p class="notice">Sobald eine MP3- oder M4A-Datei zu einem Buch vorhanden ist, kann sie im Buchdatensatz eingetragen werden. Dann erscheint hier automatisch der Audioplayer.</p></section>`;
+  return `<section class="view"><p class="eyebrow">Bücher hören</p><h1>Hier wird bald vorgelesen</h1><p class="lead">Unsere Hörbücher sind noch nicht verfügbar. Bis dahin kannst du die Geschichten selbst lesen und die Fälle im Quiz lösen.</p><button class="primary-action" data-route="books">Buch auswählen →</button></section>`;
 }
 
 function quizView(book) {
@@ -164,6 +162,7 @@ function render() {
     instructions: instructionsView
   };
   app.innerHTML = (views[route.name] || notFoundView)();
+  document.body.dataset.view = route.name;
   backButton.hidden = route.name === "home";
   document.querySelectorAll(".bottom-nav button").forEach((button) => {
     button.classList.toggle("active", button.dataset.route === route.name || (route.name === "book" && button.dataset.route === "books"));
