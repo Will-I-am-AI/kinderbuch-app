@@ -1,4 +1,4 @@
-const CACHE = "buecherwelt-v4-live-update";
+const CACHE = "buecherwelt-v4-live-update-safe";
 const CORE = ["./", "./index.html", "./styles.css?v=20261204-4", "./app.js?v=20261204-4", "./data/books.js?v=20261204-4", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -16,8 +16,6 @@ self.addEventListener("activate", (event) => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((key) => key.startsWith("buecherwelt-") && key !== CACHE).map((key) => caches.delete(key)));
     await self.clients.claim();
-    const windows = await self.clients.matchAll({ type: "window" });
-    await Promise.all(windows.filter((client) => client.url.startsWith(self.registration.scope)).map((client) => client.navigate(client.url).catch(() => {})));
   })());
 });
 self.addEventListener("fetch", (event) => {
