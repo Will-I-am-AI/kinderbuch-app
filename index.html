@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#432c7a" />
+    <meta name="description" content="Die drei Punkte - Unsere Bücherwelt: Kinderbücher lesen und Quizfragen lösen." />
+    <title>Die drei Punkte - Unsere Bücherwelt</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button back-button" id="backButton" aria-label="Zurück" hidden>←</button>
+        <button class="brand" data-route="home" aria-label="Zur Startseite">
+          <span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Unsere Bücherwelt</span>
+        </button>
+      </header>
+
+      <main id="app" tabindex="-1"></main>
+
+      <nav class="bottom-nav" aria-label="Hauptnavigation">
+        <button data-route="home"><span aria-hidden="true">⌂</span>Start</button>
+        <button data-route="books"><span aria-hidden="true">▤</span>Bücher</button>
+        <button data-route="instructions"><span aria-hidden="true">?</span>Anleitung</button>
+      </nav>
+    </div>
+
+    <noscript>Bitte aktiviere JavaScript, damit die Bücherwelt funktioniert.</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

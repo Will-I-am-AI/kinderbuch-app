@@ -1,0 +1,9 @@
+{
+  "name": "Die drei Punkte - Unsere Bücherwelt",
+  "short_name": "Bücherwelt",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffdf8",
+  "theme_color": "#432c7a",
+  "description": "Kinderbücher lesen und Quizfragen lösen."
+}
