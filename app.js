@@ -1,4 +1,4 @@
-import { books, bookById } from "./data/books.js";
+import { books, bookById } from "./data/books.js?v=20261204-4";
 
 const app = document.querySelector("#app");
 const backButton = document.querySelector("#backButton");
@@ -60,6 +60,7 @@ function homeView() {
     </div>
     <div class="section-head"><h2>Neu in der Bücherwelt</h2><button class="text-button" data-route="books">Alle ansehen</button></div>
     <div class="book-list">${books.map(bookCard).join("")}</div>
+    <p class="version-label">Chatdesign · Stand 04.12.2026 · Version 4</p>
   </section>`;
 }
 
@@ -219,5 +220,6 @@ window.addEventListener("hashchange", render);
 render();
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+  navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
+    .then((registration) => registration.update()).catch(() => {});
 }
