@@ -2,9 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { books, bookById } from "../data/books.js";
 
-test("library contains all four available books", () => {
-  assert.equal(books.length, 4);
+test("library contains all seven available books", () => {
+  assert.equal(books.length, 7);
   assert.equal(books.every((book) => book.available), true);
+});
+
+test("three additional Drei-Punkte stories are complete", () => {
+  const expected = [
+    ["weihnachtsfall", 31],
+    ["band-3-skarabaeus", 18],
+    ["band-4-katjas-tagebuch", 29]
+  ];
+  for (const [id, pages] of expected) {
+    const book = bookById(id);
+    assert.equal(book.pages.count, pages);
+    assert.equal(book.quiz.length, 3);
+    assert.match(book.pdf, /^assets\/books\/.+\.pdf$/);
+  }
 });
 
 test("Hunde-Crew part 1 has PDF, 30 pages and quiz", () => {

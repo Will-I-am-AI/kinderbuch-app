@@ -1,4 +1,4 @@
-import { books, bookById } from "./data/books.js?v=20261205-7";
+import { books, bookById } from "./data/books.js?v=20261205-8";
 import { adventRewards, characterContinuity, detectiveCases, easterRewards, puzzleRewards } from "./data/world.js?v=20261205-5";
 import { adventStatus, completedLines, dateKey, fairQuizAward, getEasterEvent, getSeason, moderateChildPost, quizStars, shouldAskForFeedback, validateNickname } from "./lib/features.js?v=20261205-6";
 
@@ -78,7 +78,7 @@ function homeView() {
   ${advent.active?`<button class="action-card seasonal-card" data-route="advent"><span class="emoji">🎁</span><strong>Adventskalender</strong><small>Heute ist Tür ${advent.unlocked}</small></button>`:""}
   ${easter.active?`<button class="action-card seasonal-card" data-route="easter"><span class="emoji">🥚</span><strong>Ostereiersuche</strong><small>Tag ${easter.day} von 24</small></button>`:""}
   <button class="action-card" data-route="instructions"><span class="emoji">?</span><strong>Anleitung</strong><small>So funktioniert alles</small></button></div>
-  <div class="section-head"><h2>Neu in der Bücherwelt</h2><button class="text-button" data-route="books">Alle ansehen</button></div><div class="book-list">${books.map(bookCard).join("")}</div><p class="version-label">Kinderbuch-App · Stand 05.12.2026 · Version 7</p></section>`;
+  <div class="section-head"><h2>Neu in der Bücherwelt</h2><button class="text-button" data-route="books">Alle ansehen</button></div><div class="book-list">${books.map(bookCard).join("")}</div><p class="version-label">Kinderbuch-App · Stand 05.12.2026 · Version 8</p></section>`;
 }
 
 function booksView(){return `<section class="view"><p class="eyebrow">Buchauswahl</p><h1>Welchen Fall liest du heute?</h1><p class="lead">Mit dem Stern stellst du Bücher in dein persönliches Regal.</p><div class="book-list">${books.map(bookCard).join("")}</div></section>`;}

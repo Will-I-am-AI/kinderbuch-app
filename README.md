@@ -2,6 +2,13 @@
 
 Mobile, statische und werbefreie Web-App für Kinderbücher. Sie bietet Buchauswahl, persönliches Regal, PDF-Reader, Quizfragen, freiwillige Detektivfälle, Punkte-Puzzle und zeitgesteuerte Saisonaktionen.
 
+## Neue Bücher in Version 8
+
+- „Der Weihnachtsfall - Ellie und Amy sind verschwunden“ mit 31 Seiten.
+- „Band 3 - Der Fluch des goldenen Skarabäus“ mit 18 Seiten.
+- „Band 4 - Katjas geheimes Tagebuch“ als 29-seitige Sonderedition.
+- Alle drei Geschichten enthalten Original-PDF, mobilen Seitenreader, Cover und jeweils drei Quizfragen.
+
 ## Neue Bücher in Version 7
 
 - „Die Hunde-Crew - Lottes großer Fall“ ist jetzt als vollständiges 30-seitiges Buch mit PDF, mobilem Seitenreader, Cover und Lesequiz enthalten.

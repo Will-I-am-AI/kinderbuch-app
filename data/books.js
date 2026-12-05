@@ -33,6 +33,105 @@ export const books = [
     ]
   },
   {
+    id: "weihnachtsfall",
+    series: "Die drei Punkte - Weihnachtsfall",
+    title: "Ellie und Amy sind verschwunden",
+    shortTitle: "Der Weihnachtsfall",
+    description: "Mitten im Weihnachtszauber verschwinden Ellie und Amy. Mathilda, Katja und Emily folgen Spuren im Schnee. Ein winterlicher Fall auf 31 Seiten.",
+    cover: "linear-gradient(145deg, #9b1d2f, #d9b45f)",
+    coverImage: "assets/pages/weihnachtsfall/page-01.jpg",
+    pdf: "assets/books/die-drei-punkte-weihnachtsfall.pdf",
+    pages: { path: "assets/pages/weihnachtsfall/page-", count: 31, digits: 2, extension: ".jpg" },
+    audio: null,
+    available: true,
+    quiz: [
+      {
+        question: "Wer ist im Weihnachtsfall verschwunden?",
+        answers: ["Ellie und Amy", "Mathilda und Katja", "Mila und Luisa"],
+        correct: 0,
+        explanation: "Richtig - Ellie und Amy werden von den drei Punkten gesucht."
+      },
+      {
+        question: "Welche Spur entdecken die Mädchen im Winter?",
+        answers: ["Spuren im Schnee", "Muscheln im Sand", "Farbe auf dem Asphalt"],
+        correct: 0,
+        explanation: "Genau: Die Spuren im Schnee bringen den Fall voran."
+      },
+      {
+        question: "Welcher Hund hilft mit seiner guten Nase?",
+        answers: ["Lotte", "Ein Dackel namens Max", "Kein Hund"],
+        correct: 0,
+        explanation: "Lotte hilft den drei Punkten mit ihrer Hundenase."
+      }
+    ]
+  },
+  {
+    id: "band-3-skarabaeus",
+    series: "Die drei Punkte - Band 3",
+    title: "Der Fluch des goldenen Skarabäus",
+    shortTitle: "Goldener Skarabäus",
+    description: "Ein Museumsbesuch wird zum Detektivfall, als ein goldener Skarabäus verschwindet. Mit Mathilda, Katja, Emily, Josie und Lotte auf 18 Seiten.",
+    cover: "linear-gradient(145deg, #153d66, #c58b27)",
+    coverImage: "assets/pages/band-3-skarabaeus/page-01.jpg",
+    pdf: "assets/books/die-drei-punkte-band-3-skarabaeus.pdf",
+    pages: { path: "assets/pages/band-3-skarabaeus/page-", count: 18, digits: 2, extension: ".jpg" },
+    audio: null,
+    available: true,
+    quiz: [
+      {
+        question: "Welcher Gegenstand verschwindet im Museum?",
+        answers: ["Ein goldener Skarabäus", "Eine Silberkette", "Ein Gemälde"],
+        correct: 0,
+        explanation: "Richtig - der goldene Skarabäus ist plötzlich verschwunden."
+      },
+      {
+        question: "Wo spielt dieser Fall?",
+        answers: ["Im Museum", "Im Freibad", "Auf einem Bauernhof"],
+        correct: 0,
+        explanation: "Genau: Die drei Punkte ermitteln zwischen Mumien und Sarkophagen."
+      },
+      {
+        question: "Wer begleitet Mathilda, Katja und Emily in diesem Band?",
+        answers: ["Josie und Lotte", "Mila und Amy", "Konrad Voss"],
+        correct: 0,
+        explanation: "Josie und Lotte sind bei diesem Museumsabenteuer dabei."
+      }
+    ]
+  },
+  {
+    id: "band-4-katjas-tagebuch",
+    series: "Die drei Punkte - Band 4 · Sonderedition",
+    title: "Katjas geheimes Tagebuch",
+    shortTitle: "Katjas Tagebuch",
+    description: "Aus Katjas Tagebuch verschwinden geheimnisvolle Seiten. Die drei Punkte suchen nach Seite 37 und prüfen ihre Verdächtigen. Eine Sonderedition auf 29 Seiten.",
+    cover: "linear-gradient(145deg, #5c2c6e, #b37a45)",
+    coverImage: "assets/pages/band-4-katjas-tagebuch/page-01.jpg",
+    pdf: "assets/books/die-drei-punkte-band-4-katjas-tagebuch.pdf",
+    pages: { path: "assets/pages/band-4-katjas-tagebuch/page-", count: 29, digits: 2, extension: ".jpg" },
+    audio: null,
+    available: true,
+    quiz: [
+      {
+        question: "Wem gehört das geheime Tagebuch?",
+        answers: ["Katja", "Emily", "Mathilda"],
+        correct: 0,
+        explanation: "Richtig - das Tagebuch gehört Katja."
+      },
+      {
+        question: "Was fehlt plötzlich im Tagebuch?",
+        answers: ["Mehrere Seiten", "Der Einband", "Ein Schlüssel"],
+        correct: 0,
+        explanation: "Genau: Verschwundene Seiten lösen den neuen Fall aus."
+      },
+      {
+        question: "Welche Seitenzahl ist für den Fall besonders wichtig?",
+        answers: ["Seite 37", "Seite 3", "Seite 100"],
+        correct: 0,
+        explanation: "Seite 37 ist eine entscheidende Spur in Katjas Tagebuch."
+      }
+    ]
+  },
+  {
     id: "hunde-crew-1",
     series: "Die Hunde-Crew - Teil 1",
     title: "Lottes großer Fall",
