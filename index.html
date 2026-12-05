@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#432c7a" />
+    <meta name="theme-color" content="#123c70" />
     <meta name="description" content="Die drei Punkte - Unsere Bücherwelt: Kinderbücher lesen und Quizfragen lösen." />
     <title>Die drei Punkte - Unsere Bücherwelt</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=20261205-6" />
   </head>
   <body>
     <div class="app-shell">
@@ -17,6 +17,7 @@
           <span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>Unsere Bücherwelt</span>
         </button>
+        <button class="music-toggle" id="musicToggle" data-action="toggle-music" aria-pressed="false" title="Gelegentliche Musik einschalten">♫ Aus</button>
       </header>
 
       <main id="app" tabindex="-1"></main>
@@ -24,11 +25,25 @@
       <nav class="bottom-nav" aria-label="Hauptnavigation">
         <button data-route="home"><span aria-hidden="true">⌂</span>Start</button>
         <button data-route="books"><span aria-hidden="true">▤</span>Bücher</button>
+        <button data-route="shelf"><span aria-hidden="true">★</span>Regal</button>
+        <button data-route="clubs"><span aria-hidden="true">♣</span>Clubs</button>
         <button data-route="instructions"><span aria-hidden="true">?</span>Anleitung</button>
       </nav>
     </div>
 
+    <dialog id="feedbackDialog" class="feedback-dialog" aria-labelledby="feedbackTitle">
+      <p class="eyebrow">Nur nach dem Lesen</p>
+      <h2 id="feedbackTitle">Wie war die Geschichte?</h2>
+      <p>Deine Antwort hilft uns auf diesem Gerät. Du kannst die Frage auch überspringen.</p>
+      <div class="feedback-options">
+        <button data-action="feedback" data-rating="super" aria-label="Super">😍</button>
+        <button data-action="feedback" data-rating="gut" aria-label="Gut">🙂</button>
+        <button data-action="feedback" data-rating="nicht-meins" aria-label="Nicht mein Fall">😐</button>
+      </div>
+      <button class="text-button" data-action="skip-feedback">Jetzt nicht</button>
+    </dialog>
+
     <noscript>Bitte aktiviere JavaScript, damit die Bücherwelt funktioniert.</noscript>
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=20261205-6"></script>
   </body>
 </html>

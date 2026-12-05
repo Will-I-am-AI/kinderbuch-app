@@ -1,0 +1,9 @@
+{
+  "name": "die-drei-punkte-buecherwelt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check app.js && node --check lib/features.js && node --check data/world.js"
+  }
+}

@@ -1,223 +1,164 @@
-import { books, bookById } from "./data/books.js";
+import { books, bookById } from "./data/books.js?v=20261205-5";
+import { adventRewards, characterContinuity, detectiveCases, easterRewards, puzzleRewards } from "./data/world.js?v=20261205-5";
+import { adventStatus, completedLines, dateKey, fairQuizAward, getEasterEvent, getSeason, moderateChildPost, quizStars, shouldAskForFeedback, validateNickname } from "./lib/features.js?v=20261205-6";
 
 const app = document.querySelector("#app");
 const backButton = document.querySelector("#backButton");
-const navButtons = [...document.querySelectorAll("[data-route]")];
+const musicToggle = document.querySelector("#musicToggle");
+const STORAGE_KEY = "drei-punkte-buecherwelt-v6";
+const PREVIOUS_STORAGE_KEY = "drei-punkte-buecherwelt-v5";
+const BOARD_SIZE = 8;
+const SHAPES = [[[0,0]],[[0,0],[1,0]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[1,0],[2,0],[3,0]]];
 
-let quizState = { bookId: null, index: 0, score: 0, locked: false };
-let readerState = { bookId: null, page: 1 };
-
-const escapeHtml = (value) => String(value)
-  .replaceAll("&", "&amp;")
-  .replaceAll("<", "&lt;")
-  .replaceAll(">", "&gt;")
-  .replaceAll('"', "&quot;")
-  .replaceAll("'", "&#039;");
-
-function parseRoute() {
-  const raw = location.hash.slice(1) || "home";
-  const [name, id] = raw.split("/");
-  return { name, id };
-}
-
-function go(route) {
-  location.hash = route;
-}
-
-function bookCover(book, large = false) {
-  if (book.coverImage) return `<img class="book-cover real-cover${large ? " large" : ""}" src="${book.coverImage}" alt="Cover: ${escapeHtml(book.title)}" />`;
-  return `<div class="book-cover${large ? " large" : ""}" style="--cover:${book.cover}">
-    <span>${escapeHtml(book.series)}</span>
-    <strong>${escapeHtml(book.shortTitle)}</strong>
-  </div>`;
-}
-
-function bookCard(book) {
-  return `<button class="book-card" data-book="${book.id}">
-    ${bookCover(book)}
-    <span class="book-info">
-      <h3>${escapeHtml(book.title)}</h3>
-      <p>${escapeHtml(book.description)}</p>
-      <span class="chips">
-        <span class="chip ${book.available ? "" : "pending"}">${book.available ? "PDF verfügbar" : "Datei folgt"}</span>
-        <span class="chip pending">Kein Hörbuch</span>
-      </span>
-    </span>
-  </button>`;
-}
-
-function homeView() {
-  const featured = books.find((book) => book.available);
-  return `<section class="view home-view">
-    <div class="hero" role="img" aria-label="Die drei Punkte: Drei Freundinnen in einer sternenklaren Abendlandschaft">
-      <h1 class="visually-hidden">Die drei Punkte – Unsere Bücherwelt</h1>
-    </div>
-    <div class="action-grid" aria-label="Was möchtest du machen?">
-      <button class="action-card" data-route="books"><span class="emoji">📖</span><strong>Bücher lesen</strong><small>Wähle deine Geschichte</small></button>
-      <button class="action-card" data-route="audio"><span class="emoji">🎧</span><strong>Bücher hören</strong><small>Noch keine Audiodateien</small></button>
-      <button class="action-card" data-route="quiz/${featured.id}"><span class="emoji">★</span><strong>Quiz spielen</strong><small>Teste dein Wissen</small></button>
-      <button class="action-card" data-route="instructions"><span class="emoji">?</span><strong>Anleitung</strong><small>So funktioniert alles</small></button>
-    </div>
-    <div class="section-head"><h2>Neu in der Bücherwelt</h2><button class="text-button" data-route="books">Alle ansehen</button></div>
-    <div class="book-list">${books.map(bookCard).join("")}</div>
-  </section>`;
-}
-
-function booksView() {
-  return `<section class="view">
-    <p class="eyebrow">Buchauswahl</p>
-    <h1>Welchen Fall liest du heute?</h1>
-    <p class="lead">Tippe ein Buch an, um Details, Lesefunktion und Quiz zu öffnen.</p>
-    <div class="book-list">${books.map(bookCard).join("")}</div>
-  </section>`;
-}
-
-function detailView(book) {
-  if (!book) return notFoundView();
-  return `<section class="view">
-    <div class="detail-hero">
-      ${bookCover(book, true)}
-      <div><p class="eyebrow">${escapeHtml(book.series)}</p><h1>${escapeHtml(book.title)}</h1></div>
-    </div>
-    <p class="lead" style="margin-top:24px">${escapeHtml(book.description)}</p>
-    <div class="detail-actions">
-      <button class="primary-action" data-action="read" data-id="${book.id}" ${book.pdf ? "" : "disabled"}><span>📖 Lesen</span><span>→</span></button>
-      <button class="primary-action secondary" disabled title="Es wurde keine echte Audiodatei gefunden"><span>🎧 Hören</span><span>Noch nicht verfügbar</span></button>
-      <button class="primary-action secondary" data-action="quiz" data-id="${book.id}" ${book.quiz.length ? "" : "disabled"}><span>★ Quiz</span><span>${book.quiz.length ? "Starten" : "Folgt"}</span></button>
-    </div>
-    ${book.pdf ? "" : `<p class="notice">Dieses Buch ist bald auch hier lesbar. Die Buchdatei wird noch ergänzt.</p>`}
-    <p class="notice"><strong>Hörbuch:</strong> Für dieses Buch liegt keine echte Audiodatei vor. Deshalb bleibt Hören bewusst deaktiviert.</p>
-  </section>`;
-}
-
-function readerView(book) {
-  if (!book) return notFoundView();
-  if (!book.pdf || !book.pages) return `<section class="view"><h1>Noch nicht lesbar</h1><p class="notice">Die PDF zu diesem Buch muss noch ergänzt werden.</p><button class="primary-action" data-book="${book.id}">Zurück zum Buch</button></section>`;
-  if (readerState.bookId !== book.id) readerState = { bookId: book.id, page: 1 };
-  const { page } = readerState;
-  const pageFile = `${book.pages.path}${String(page).padStart(book.pages.digits, "0")}${book.pages.extension}`;
-  return `<section class="reader-view">
-    <div class="reader-header"><p class="eyebrow">Jetzt lesen</p><h2>${escapeHtml(book.title)}</h2></div>
-    <div class="book-page-wrap"><img class="book-page" src="${pageFile}" alt="Buchseite ${page} von ${book.pages.count}" /></div>
-    <div class="reader-controls" aria-label="Seitennavigation">
-      <button data-action="previous-page" ${page <= 1 ? "disabled" : ""}>← Zurück</button>
-      <strong>Seite ${page} / ${book.pages.count}</strong>
-      <button data-action="next-page" ${page >= book.pages.count ? "disabled" : ""}>Weiter →</button>
-    </div>
-    <a class="download-link" href="${book.pdf}" download>Gesamtes Buch als PDF herunterladen</a>
-  </section>`;
-}
-
-function audioView() {
-  return `<section class="view"><p class="eyebrow">Bücher hören</p><h1>Hier wird bald vorgelesen</h1><p class="lead">Unsere Hörbücher sind noch nicht verfügbar. Bis dahin kannst du die Geschichten selbst lesen und die Fälle im Quiz lösen.</p><button class="primary-action" data-route="books">Buch auswählen →</button></section>`;
-}
-
-function quizView(book) {
-  if (!book || !book.quiz.length) return `<section class="view"><h1>Quiz folgt</h1><p class="notice">Zu diesem Buch sind noch keine überprüfbaren Quizfragen vorhanden.</p></section>`;
-  if (quizState.bookId !== book.id) quizState = { bookId: book.id, index: 0, score: 0, locked: false };
-  if (quizState.index >= book.quiz.length) return scoreView(book);
-  const item = book.quiz[quizState.index];
-  const progress = (quizState.index / book.quiz.length) * 100;
-  return `<section class="view">
-    <p class="eyebrow">Quiz zu ${escapeHtml(book.shortTitle)}</p>
-    <h1>Frage ${quizState.index + 1} von ${book.quiz.length}</h1>
-    <div class="quiz-progress" aria-label="Quiz-Fortschritt"><i style="width:${progress}%"></i></div>
-    <div class="quiz-card">
-      <h2>${escapeHtml(item.question)}</h2>
-      <div class="answers">${item.answers.map((answer, index) => `<button class="answer" data-answer="${index}">${escapeHtml(answer)}</button>`).join("")}</div>
-      <p class="feedback" aria-live="polite"></p>
-    </div>
-  </section>`;
-}
-
-function scoreView(book) {
-  return `<section class="view"><div class="quiz-card score"><div class="score-mark">${quizState.score}/${book.quiz.length}</div><p class="eyebrow">Geschafft!</p><h1>Dein Ergebnis</h1><p class="lead">${quizState.score === book.quiz.length ? "Punktlandung - alles richtig!" : "Gut gemacht. Beim nächsten Versuch kennst du noch mehr Antworten."}</p><button class="primary-action" data-action="restart-quiz" data-id="${book.id}"><span>Noch einmal spielen</span><span>↻</span></button></div></section>`;
-}
-
-function instructionsView() {
-  return `<section class="view"><p class="eyebrow">Anleitung</p><h1>So geht's</h1><p class="lead">In wenigen Schritten findest du dein Buch und startest dein Abenteuer.</p>
-    <div class="steps">
-      <div class="step"><h3>Buch auswählen</h3><p>Tippe auf „Bücher lesen“ oder unten auf „Bücher“ und wähle ein Cover aus.</p></div>
-      <div class="step"><h3>Lesen</h3><p>Tippe in der Buchansicht auf „Lesen“. Im Reader kannst du blättern und zoomen.</p></div>
-      <div class="step"><h3>Quiz spielen</h3><p>Tippe die Antwort an, die du für richtig hältst. Am Ende siehst du deine Punkte.</p></div>
-      <div class="step"><h3>Hören</h3><p>Die Hörfunktion wird erst aktiv, wenn eine echte Audiodatei zum Buch vorhanden ist.</p></div>
-    </div>
-  </section>`;
-}
-
-function notFoundView() {
-  return `<section class="view"><h1>Seite nicht gefunden</h1><button class="primary-action" data-route="home">Zur Startseite</button></section>`;
-}
-
-function render() {
-  const route = parseRoute();
-  const book = route.id ? bookById(route.id) : null;
-  const views = {
-    home: homeView,
-    books: booksView,
-    book: () => detailView(book),
-    reader: () => readerView(book),
-    audio: audioView,
-    quiz: () => quizView(book),
-    instructions: instructionsView
-  };
-  app.innerHTML = (views[route.name] || notFoundView)();
-  document.body.dataset.view = route.name;
-  backButton.hidden = route.name === "home";
-  document.querySelectorAll(".bottom-nav button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.route === route.name || (route.name === "book" && button.dataset.route === "books"));
-  });
-  window.scrollTo({ top: 0, behavior: "instant" });
-  app.focus({ preventScroll: true });
-}
-
-document.addEventListener("click", (event) => {
-  const routeButton = event.target.closest("[data-route]");
-  if (routeButton) return go(routeButton.dataset.route);
-
-  const bookButton = event.target.closest("[data-book]");
-  if (bookButton) return go(`book/${bookButton.dataset.book}`);
-
-  const action = event.target.closest("[data-action]");
-  if (action?.dataset.action === "read") return go(`reader/${action.dataset.id}`);
-  if (action?.dataset.action === "quiz") {
-    quizState = { bookId: action.dataset.id, index: 0, score: 0, locked: false };
-    return go(`quiz/${action.dataset.id}`);
-  }
-  if (action?.dataset.action === "restart-quiz") {
-    quizState = { bookId: action.dataset.id, index: 0, score: 0, locked: false };
-    return render();
-  }
-  if (action?.dataset.action === "previous-page") {
-    readerState.page = Math.max(1, readerState.page - 1);
-    return render();
-  }
-  if (action?.dataset.action === "next-page") {
-    const currentBook = bookById(readerState.bookId);
-    readerState.page = Math.min(currentBook.pages.count, readerState.page + 1);
-    return render();
-  }
-
-  const answer = event.target.closest("[data-answer]");
-  if (!answer || quizState.locked) return;
-  const currentBook = bookById(quizState.bookId);
-  const item = currentBook.quiz[quizState.index];
-  const selected = Number(answer.dataset.answer);
-  quizState.locked = true;
-  if (selected === item.correct) quizState.score += 1;
-  document.querySelectorAll(".answer").forEach((button, index) => {
-    button.disabled = true;
-    if (index === item.correct) button.classList.add("correct");
-    else if (index === selected) button.classList.add("wrong");
-  });
-  document.querySelector(".feedback").textContent = selected === item.correct ? item.explanation : `Fast! ${item.explanation}`;
-  setTimeout(() => { quizState.index += 1; quizState.locked = false; render(); }, 1150);
+const defaultState = () => ({
+  favorites: [], recent: [], storyExits: 0, feedback: [],
+  puzzle: { best: 0, total: 0, board: Array(64).fill(0), tray: [], score: 0 },
+  advent: { year: null, opened: {} }, easter: { year: null, attempts: {}, basket: [] }, detective: { completed: [] },
+  music: { enabled: false },
+  leaderboard: { stars: 0, monthlyStars: 0, quizBests: {}, scope: "month" },
+  bookClub: { joined: false, profile: { nickname: "Lesefuchs", avatar: "🦊" }, posts: [], replies: {}, sessionNotice: "" },
+  fanClub: { joined: false, profile: { nickname: "Punktefan", avatar: "⭐" }, posts: [], replies: {}, fanStars: 0, badges: [], likedPosts: [] }
 });
 
-backButton.addEventListener("click", () => history.back());
-window.addEventListener("hashchange", render);
-render();
-
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  navigator.serviceWorker.register("./sw.js").catch(() => {});
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(PREVIOUS_STORAGE_KEY)); const base = defaultState();
+    return { ...base, ...saved, puzzle:{...base.puzzle,...saved?.puzzle}, advent:{...base.advent,...saved?.advent}, easter:{...base.easter,...saved?.easter}, detective:{...base.detective,...saved?.detective}, music:{...base.music,...saved?.music}, leaderboard:{...base.leaderboard,...saved?.leaderboard}, bookClub:{...base.bookClub,...saved?.bookClub,profile:{...base.bookClub.profile,...saved?.bookClub?.profile}}, fanClub:{...base.fanClub,...saved?.fanClub,profile:{...base.fanClub.profile,...saved?.fanClub?.profile}} };
+  } catch { return defaultState(); }
 }
+
+let state = loadState();
+let quizState = { bookId:null, index:0, score:0, locked:false, awarded:false, earned:0 };
+let readerState = { bookId:null, page:1 };
+let selectedPiece = 0;
+let lastRouteName = null;
+let detectiveResult = null;
+let replyTarget = null;
+let musicTimer = null;
+const avatars = ["🦊", "🐶", "🐾", "📚", "🔎", "🌙", "⭐", "🦉"];
+const demoBookPosts = [
+  { id:"book-demo-1", avatar:"🐾", nickname:"Spurensucher", text:"Welche Spur aus dem Sonnenberg-Fall fandet ihr am wichtigsten?", replies:[{avatar:"🦉",nickname:"Nachteule",text:"Den Hinweis bei der Kette!"}] },
+  { id:"book-demo-2", avatar:"📚", nickname:"Bücherwurm", text:"Ich wünsche mir bei der nächsten Sitzung ein Rätsel zu Lotte.", replies:[] }
+];
+const demoFanPosts = [
+  { id:"fan-demo-1", avatar:"⭐", nickname:"Goldstern", text:"Amy ist meine Lieblingshündin. Wer ist eure Lieblingsfigur?", likes:7, replies:[{avatar:"🦊",nickname:"Lesefuchs",text:"Ich mag Ellie besonders gern!"}] },
+  { id:"fan-demo-2", avatar:"🔎", nickname:"Punkteprofi", text:"Mein Lieblingsabzeichen ist Meisterdetektiv.", likes:4, replies:[] }
+];
+const escapeHtml = (value) => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+const parseRoute = () => { const [name,id] = (location.hash.slice(1)||"home").split("/"); return {name,id}; };
+const go = (route) => { location.hash = route; };
+const makeTray = () => Array.from({length:3},(_,index)=>({shape:Math.floor(Math.random()*SHAPES.length),color:(index+Math.floor(Math.random()*4))%5}));
+if (!Array.isArray(state.puzzle.board)||state.puzzle.board.length!==64) state.puzzle.board=Array(64).fill(0);
+if (!Array.isArray(state.puzzle.tray)||!state.puzzle.tray.length) state.puzzle.tray=makeTray();
+
+function seasonLabel(season) { return ({advent:"Adventszauber",winter:"Winterhimmel",spring:"Frühlingsspuren",summer:"Sommerabend",autumn:"Herbstblätter",halloween:"Halloween-Nacht"})[season]; }
+function bookCover(book,large=false) { return book.coverImage?`<img class="book-cover real-cover${large?" large":""}" src="${book.coverImage}" alt="Cover: ${escapeHtml(book.title)}" />`:`<div class="book-cover${large?" large":""}" style="--cover:${book.cover}"><span>${escapeHtml(book.series)}</span><strong>${escapeHtml(book.shortTitle)}</strong></div>`; }
+function bookCard(book) { const favorite=state.favorites.includes(book.id); return `<article class="book-card-wrap"><button class="book-card" data-book="${book.id}">${bookCover(book)}<span class="book-info"><h3>${escapeHtml(book.title)}</h3><p>${escapeHtml(book.description)}</p><span class="chips"><span class="chip ${book.available?"":"pending"}">${book.available?"PDF verfügbar":"Datei folgt"}</span><span class="chip pending">Kein Hörbuch</span></span></span></button><button class="favorite-button${favorite?" active":""}" data-action="favorite" data-id="${book.id}" aria-label="${favorite?"Aus Regal entfernen":"Ins Regal stellen"}">${favorite?"★":"☆"}</button></article>`; }
+
+function profileBadge(profile) { return `<span class="profile-badge"><span aria-hidden="true">${profile.avatar}</span><strong>${escapeHtml(profile.nickname)}</strong></span>`; }
+function updateMusicButton() { musicToggle.textContent=state.music.enabled?"♫ An":"♫ Aus";musicToggle.setAttribute("aria-pressed",String(state.music.enabled));musicToggle.title=state.music.enabled?"Musik stummschalten":"Gelegentliche Musik einschalten"; }
+function playOwnChime() { if(!state.music.enabled)return;const AudioContextClass=window.AudioContext||window.webkitAudioContext;if(!AudioContextClass)return;const context=new AudioContextClass();[392,523.25,659.25,523.25].forEach((frequency,index)=>{const oscillator=context.createOscillator(),gain=context.createGain(),start=context.currentTime+index*.24;oscillator.type="sine";oscillator.frequency.value=frequency;gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(.055,start+.04);gain.gain.exponentialRampToValueAtTime(.0001,start+.2);oscillator.connect(gain).connect(context.destination);oscillator.start(start);oscillator.stop(start+.22);});setTimeout(()=>context.close(),1800); }
+function configureMusic() { clearInterval(musicTimer);musicTimer=null;updateMusicButton();if(state.music.enabled)musicTimer=setInterval(playOwnChime,120000); }
+function finalizeQuiz(book) { if(quizState.awarded)return;const previous=state.leaderboard.quizBests[book.id]||0;const earned=fairQuizAward(previous,quizState.score,book.quiz.length);const best=Math.max(previous,quizStars(quizState.score,book.quiz.length));state.leaderboard.quizBests[book.id]=best;state.leaderboard.stars+=earned;state.leaderboard.monthlyStars+=earned;quizState.awarded=true;quizState.earned=earned;saveState(); }
+function renderPost(post,kind) { const isFan=kind==="fan",club=isFan?state.fanClub:state.bookClub,liked=state.fanClub.likedPosts.includes(post.id),replies=[...(post.replies||[]),...(club.replies?.[post.id]||[])];return `<article class="community-post"><header>${profileBadge(post)}${isFan?`<button class="like-button${liked?" active":""}" data-action="like-fan-post" data-id="${post.id}" aria-label="Beitrag liken" ${club.joined?"":"disabled"}>♥ ${Number(post.likes||0)+(liked?1:0)}</button>`:""}</header><p>${escapeHtml(post.text)}</p>${club.joined?`<div class="post-tools"><button class="text-button" data-action="reply-post" data-id="${post.id}" data-kind="${kind}">Antworten</button></div>`:""}${replies.length?`<div class="replies">${replies.map(reply=>`<div>${profileBadge(reply)}<p>${escapeHtml(reply.text)}</p></div>`).join("")}</div>`:""}${club.joined&&replyTarget?.id===post.id&&replyTarget?.kind===kind?postForm(kind,post.id):""}</article>`; }
+function postForm(kind,parent="") { return `<form class="post-form" data-community-form="${kind}" data-parent="${parent}"><label>${parent?"Deine Antwort":"Neuer Beitrag"}<textarea name="message" maxlength="280" required placeholder="Schreibe freundlich und ohne private Daten."></textarea></label><p class="form-error" aria-live="polite"></p><button class="primary-action" type="submit"><span>${parent?"Antwort prüfen lassen":"Beitrag prüfen lassen"}</span><span>→</span></button></form>`; }
+
+function homeView() {
+  const featured=books.find(book=>book.available), season=getSeason(), easter=getEasterEvent(), advent=adventStatus();
+  return `<section class="view home-view"><div class="hero" role="img" aria-label="Die drei Punkte in einer Kinderbuch-Abendlandschaft"><h1 class="visually-hidden">Die drei Punkte – Unsere Bücherwelt</h1><span class="season-badge">${seasonLabel(season)}</span></div><div class="action-grid" aria-label="Was möchtest du machen?">
+  <button class="action-card" data-route="books"><span class="emoji">📖</span><strong>Bücher lesen</strong><small>Wähle deine Geschichte</small></button>
+  <button class="action-card" data-route="shelf"><span class="emoji">⭐</span><strong>Mein Bücherregal</strong><small>${state.favorites.length} Lieblingsbücher</small></button>
+  <button class="action-card" data-route="puzzle"><span class="emoji">•••</span><strong>Punkte-Puzzle</strong><small>Werbefrei knobeln</small></button>
+  <button class="action-card" data-route="detective"><span class="emoji">🔎</span><strong>Detektivfälle</strong><small>Freiwillige Mini-Fälle</small></button>
+  <button class="action-card" data-route="quiz/${featured.id}"><span class="emoji">★</span><strong>Quiz spielen</strong><small>Teste dein Wissen</small></button>
+  <button class="action-card" data-route="leaderboard"><span class="emoji">🏆</span><strong>Quiz-Rangliste</strong><small>Faire Lesesterne</small></button>
+  <button class="action-card" data-route="bookclub"><span class="emoji">📚</span><strong>Buchclub</strong><small>Lesen und gemeinsam beraten</small></button>
+  <button class="action-card" data-route="fanclub"><span class="emoji">💛</span><strong>Fanclub</strong><small>Fan werden und mitreden</small></button>
+  ${advent.active?`<button class="action-card seasonal-card" data-route="advent"><span class="emoji">🎁</span><strong>Adventskalender</strong><small>Heute ist Tür ${advent.unlocked}</small></button>`:""}
+  ${easter.active?`<button class="action-card seasonal-card" data-route="easter"><span class="emoji">🥚</span><strong>Ostereiersuche</strong><small>Tag ${easter.day} von 24</small></button>`:""}
+  <button class="action-card" data-route="instructions"><span class="emoji">?</span><strong>Anleitung</strong><small>So funktioniert alles</small></button></div>
+  <div class="section-head"><h2>Neu in der Bücherwelt</h2><button class="text-button" data-route="books">Alle ansehen</button></div><div class="book-list">${books.map(bookCard).join("")}</div><p class="version-label">Kinderbuch-App · Stand 05.12.2026 · Version 6</p></section>`;
+}
+
+function booksView(){return `<section class="view"><p class="eyebrow">Buchauswahl</p><h1>Welchen Fall liest du heute?</h1><p class="lead">Mit dem Stern stellst du Bücher in dein persönliches Regal.</p><div class="book-list">${books.map(bookCard).join("")}</div></section>`;}
+function shelfView(){const favorites=books.filter(book=>state.favorites.includes(book.id));const recent=state.recent.map(bookById).filter(Boolean).slice(0,3);return `<section class="view"><p class="eyebrow">Persönlicher Bereich</p><h1>Mein Bücherregal</h1><p class="lead">Deine Auswahl bleibt nur auf diesem Gerät gespeichert.</p><div class="shelf-panel"><h2>Lieblingsbücher</h2>${favorites.length?`<div class="book-list">${favorites.map(bookCard).join("")}</div>`:`<p class="empty-state">Noch ist das Regal leer. Tippe bei einem Buch auf ☆.</p>`}</div>${recent.length?`<div class="section-head"><h2>Zuletzt gelesen</h2></div><div class="book-list">${recent.map(bookCard).join("")}</div>`:""}</section>`;}
+
+function clubsView(){return `<section class="view"><p class="eyebrow">Gemeinschaft</p><h1>Unsere Clubs</h1><p class="lead">Zwei geschützte Bereiche zum Lesen, Mitreden und Fan-Sein. Alles bleibt in dieser App werbefrei.</p><div class="club-choice"><button data-route="bookclub"><span>📚</span><strong>Buchclub</strong><small>Sitzungen, Beiträge und Lesegespräche</small></button><button data-route="fanclub"><span>💛</span><strong>Fanclub</strong><small>Likes, Fan-Sterne und Abzeichen</small></button><button data-route="leaderboard"><span>🏆</span><strong>Quiz-Rangliste</strong><small>Monat, Gesamt und Freunde</small></button></div></section>`;}
+
+function profileView(kind){const club=kind==="fan"?state.fanClub:state.bookClub;return `<section class="view"><p class="eyebrow">Geschütztes Profil</p><h1>Profilbild & Namen aussuchen</h1><p class="lead">Nimm einen Fantasienamen. Echte Namen, Schule, Adresse und Kontaktdaten gehören nicht ins Profil.</p><form class="profile-form" data-profile-form="${kind}"><fieldset><legend>Profilbild auswählen</legend><div class="avatar-grid">${avatars.map(avatar=>`<label class="avatar-option${club.profile.avatar===avatar?" selected":""}"><input type="radio" name="avatar" value="${avatar}" ${club.profile.avatar===avatar?"checked":""}/><span>${avatar}</span></label>`).join("")}</div></fieldset><label>Spitzname<input name="nickname" value="${escapeHtml(club.profile.nickname)}" maxlength="18" autocomplete="off" required /></label><p class="form-error" aria-live="polite"></p><button class="primary-action" type="submit"><span>Profil speichern</span><span>✓</span></button></form></section>`;}
+
+function bookClubView(){const club=state.bookClub,posts=[...demoBookPosts,...club.posts];return `<section class="view community-view"><p class="eyebrow">Gemeinsam lesen</p><div class="community-title"><h1>Buchclub</h1>${club.joined?profileBadge(club.profile):""}</div>${club.sessionNotice?`<div class="wuff-notice" role="status"><strong>Wuff! Wuff! Wuff!</strong><span>${escapeHtml(club.sessionNotice)}</span></div>`:""}${club.joined?`<div class="club-actions"><button class="primary-action" data-action="call-session"><span>Gemeinsame Sitzung einberufen</span><span>🐾</span></button><button class="primary-action secondary" data-route="profile/book"><span>Profilbild & Namen aussuchen</span><span>→</span></button></div><p class="privacy-note">Die dreifache Wuff-Benachrichtigung erreicht in dieser lokalen Version nur aktive Mitglieder auf diesem Gerät.</p>${postForm("book")}`:`<div class="join-card"><span>📚</span><h2>Willkommen im Buchclub</h2><p>Mitmachen, Beiträge schreiben und eine gemeinsame Sitzung einberufen.</p><button class="primary-action" data-action="join-bookclub"><span>Buchclub beitreten</span><span>→</span></button></div>`}<div class="community-list"><h2>Club-Beiträge</h2>${posts.map(post=>renderPost(post,"book")).join("")}</div></section>`;}
+
+function fanClubView(){const club=state.fanClub,posts=[...demoFanPosts,...club.posts];return `<section class="view community-view"><p class="eyebrow">Die drei Punkte – Fanclub</p><div class="community-title"><h1>Fanclub</h1>${club.joined?profileBadge(club.profile):""}</div>${club.joined?`<div class="fan-status"><span>⭐ <strong>${club.fanStars}</strong> Fan-Sterne</span><span>${club.badges.length?club.badges.map(b=>`🏅 ${escapeHtml(b)}`).join(" · "):"Nächstes Abzeichen: Erster Kommentar"}</span></div><div class="club-actions"><button class="primary-action secondary" data-route="profile/fan"><span>Profilbild & Namen aussuchen</span><span>→</span></button></div>${postForm("fan")}`:`<div class="join-card fan"><span>⭐</span><h2>Fan werden!</h2><p>Mit Fantasienamen kommentieren, antworten, liken und Abzeichen sammeln.</p><button class="primary-action" data-action="join-fanclub"><span>Fan werden!</span><span>💛</span></button></div>`}<p class="privacy-note">Beiträge werden vor dem lokalen Veröffentlichen automatisch auf Kontaktdaten geprüft. In einer echten Online-Version ist zusätzlich eine erwachsene Moderation nötig.</p><div class="community-list"><h2>Fan-Kommentare</h2>${posts.map(post=>renderPost(post,"fan")).join("")}</div></section>`;}
+
+function leaderboardView(){const scope=state.leaderboard.scope;const demo={month:[["Nachteule",18],["Goldstern",15],["Spurensucher",12]],total:[["Bücherwurm",48],["Nachteule",44],["Goldstern",39]],friends:[["Spurensucher",12],["Bücherwurm",9]]}[scope];const own=scope==="total"?state.leaderboard.stars:state.leaderboard.monthlyStars;const rows=[...demo,[state.bookClub.profile.nickname,own,true]].sort((a,b)=>b[1]-a[1]);return `<section class="view"><p class="eyebrow">Lesequiz</p><h1>Quiz-Rangliste</h1><div class="ranking-tabs" role="tablist">${[["month","Monat"],["total","Gesamt"],["friends","Freunde"]].map(([id,label])=>`<button role="tab" aria-selected="${scope===id}" data-action="ranking-scope" data-scope="${id}">${label}</button>`).join("")}</div><ol class="ranking-list">${rows.map((row,index)=>`<li class="${row[2]?"is-you":""}"><span class="rank">${index<3?["🏆","🥈","🥉"][index]:index+1}</span><strong>${escapeHtml(row[0])}${row[2]?" (du)":""}</strong><span>⭐ ${row[1]}</span></li>`).join("")}</ol><div class="fair-card"><h2>Fair und privat</h2><p>Nur Fantasienamen werden angezeigt. Pro Buch zählt nur dein bestes Quiz-Ergebnis; Wiederholen bringt erst bei einer Verbesserung weitere Sterne. Die anderen Namen und Freunde sind in dieser Offline-Version Beispieldaten.</p></div></section>`;}
+
+function detailView(book){if(!book)return notFoundView();const favorite=state.favorites.includes(book.id);return `<section class="view"><div class="detail-hero">${bookCover(book,true)}<div><p class="eyebrow">${escapeHtml(book.series)}</p><h1>${escapeHtml(book.title)}</h1></div></div><p class="lead" style="margin-top:24px">${escapeHtml(book.description)}</p><div class="detail-actions"><button class="primary-action" data-action="read" data-id="${book.id}" ${book.pdf?"":"disabled"}><span>📖 Lesen</span><span>→</span></button><button class="primary-action secondary" data-action="favorite" data-id="${book.id}"><span>${favorite?"★ Im Regal":"☆ Ins Regal"}</span><span>${favorite?"Entfernen":"Merken"}</span></button><button class="primary-action secondary" data-action="quiz" data-id="${book.id}" ${book.quiz.length?"":"disabled"}><span>★ Quiz</span><span>${book.quiz.length?"Starten":"Folgt"}</span></button></div>${book.pdf?"":`<p class="notice">Dieses Buch ist bald auch hier lesbar. Die Buchdatei wird noch ergänzt.</p>`}<p class="notice"><strong>Hörbuch:</strong> Es liegt keine echte Audiodatei vor; Hören bleibt deshalb deaktiviert.</p></section>`;}
+
+function readerView(book){
+  if(!book)return notFoundView(); if(!book.pdf||!book.pages)return `<section class="view"><h1>Noch nicht lesbar</h1><p class="notice">Die PDF muss noch ergänzt werden.</p></section>`;
+  if(readerState.bookId!==book.id)readerState={bookId:book.id,page:1}; state.recent=[book.id,...state.recent.filter(id=>id!==book.id)].slice(0,5);saveState();
+  const pageFile=`${book.pages.path}${String(readerState.page).padStart(book.pages.digits,"0")}${book.pages.extension}`;
+  return `<section class="reader-view"><div class="reader-header"><p class="eyebrow">Jetzt lesen</p><h2>${escapeHtml(book.title)}</h2></div><div class="book-page-wrap"><img class="book-page" src="${pageFile}" alt="Buchseite ${readerState.page} von ${book.pages.count}" /></div><div class="reader-controls"><button data-action="previous-page" ${readerState.page<=1?"disabled":""}>← Zurück</button><strong>Seite ${readerState.page} / ${book.pages.count}</strong><button data-action="next-page" ${readerState.page>=book.pages.count?"disabled":""}>Weiter →</button></div><a class="download-link" href="${book.pdf}" download>Gesamtes Buch als PDF herunterladen</a></section>`;
+}
+
+function quizView(book){if(!book||!book.quiz.length)return `<section class="view"><h1>Quiz folgt</h1><p class="notice">Noch keine überprüfbaren Fragen vorhanden.</p></section>`;if(quizState.bookId!==book.id)quizState={bookId:book.id,index:0,score:0,locked:false,awarded:false,earned:0};if(quizState.index>=book.quiz.length)return scoreView(book);const item=book.quiz[quizState.index];return `<section class="view"><p class="eyebrow">Quiz zu ${escapeHtml(book.shortTitle)}</p><h1>Frage ${quizState.index+1} von ${book.quiz.length}</h1><div class="quiz-progress"><i style="width:${quizState.index/book.quiz.length*100}%"></i></div><div class="quiz-card"><h2>${escapeHtml(item.question)}</h2><div class="answers">${item.answers.map((answer,index)=>`<button class="answer" data-answer="${index}">${escapeHtml(answer)}</button>`).join("")}</div><p class="feedback" aria-live="polite"></p></div></section>`;}
+function scoreView(book){finalizeQuiz(book);return `<section class="view"><div class="quiz-card score"><div class="score-mark">${quizState.score}/${book.quiz.length}</div><p class="eyebrow">Geschafft!</p><h1>Dein Ergebnis</h1><p class="lead">${quizState.score===book.quiz.length?"Punktlandung – alles richtig!":"Gut gemacht. Beim nächsten Versuch kennst du noch mehr Antworten."}</p><p class="star-award">⭐ ${quizState.earned?`+${quizState.earned} neue Lesesterne`:`Bestwert gespeichert – diesmal keine zusätzlichen Sterne`}</p><button class="primary-action" data-action="restart-quiz" data-id="${book.id}"><span>Noch einmal</span><span>↻</span></button><button class="text-button ranking-link" data-route="leaderboard">Zur Rangliste</button></div></section>`;}
+
+function shapePreview(piece,index){if(!piece)return `<div class="piece-slot used">✓</div>`;const cells=SHAPES[piece.shape];return `<button class="piece-slot${selectedPiece===index?" selected":""}" data-action="select-piece" data-index="${index}" aria-label="Puzzleteil ${index+1}"><span class="mini-shape">${Array.from({length:16},(_,cell)=>{const x=cell%4,y=Math.floor(cell/4);return `<i class="${cells.some(([cx,cy])=>cx===x&&cy===y)?`filled color-${piece.color}`:""}"></i>`;}).join("")}</span></button>`;}
+function canPlace(shape,start,board=state.puzzle.board){const sx=start%BOARD_SIZE,sy=Math.floor(start/BOARD_SIZE);return shape.every(([x,y])=>sx+x<BOARD_SIZE&&sy+y<BOARD_SIZE&&!board[(sy+y)*BOARD_SIZE+sx+x]);}
+function hasMove(){return state.puzzle.tray.some(piece=>piece&&state.puzzle.board.some((_,index)=>canPlace(SHAPES[piece.shape],index)));}
+function puzzleView(){const gameOver=!hasMove();return `<section class="view puzzle-view"><p class="eyebrow">Werbefreies Spiel</p><h1>Punkte-Puzzle</h1><p class="lead">Wähle ein Teil und tippe auf ein freies Feld. Volle Reihen und Spalten lösen sich auf.</p><div class="puzzle-score"><span>Runde <strong>${state.puzzle.score}</strong></span><span>Bestwert <strong>${state.puzzle.best}</strong></span><span>Gesamt <strong>${state.puzzle.total}</strong></span></div><div class="puzzle-board">${state.puzzle.board.map((value,index)=>`<button data-action="place-piece" data-cell="${index}" class="puzzle-cell${value?` filled color-${value-1}`:""}" aria-label="Feld ${index+1}"></button>`).join("")}</div><div class="piece-tray">${state.puzzle.tray.map(shapePreview).join("")}</div>${gameOver?`<div class="notice game-over"><strong>Keine passende Lücke mehr.</strong><button class="text-button" data-action="reset-puzzle">Neue Runde</button></div>`:""}<div class="rewards"><h2>Belohnungen</h2>${puzzleRewards.map(reward=>`<div class="reward ${state.puzzle.total>=reward.points?"unlocked":"locked"}"><span>${state.puzzle.total>=reward.points?"★":"🔒"}</span><div><strong>${escapeHtml(reward.title)}</strong><small>${state.puzzle.total>=reward.points?escapeHtml(reward.text):`${reward.points} Gesamtpunkte`}</small></div></div>`).join("")}</div></section>`;}
+
+function detectiveView(){return `<section class="view"><p class="eyebrow">Freiwillig</p><h1>Kleine Detektivfälle</h1><p class="lead">Löse einen Fall, wenn du Lust hast.</p><div class="case-list">${detectiveCases.map(item=>`<button class="case-card" data-route="case/${item.id}"><span>${state.detective.completed.includes(item.id)?"✓ Gelöst":"Neuer Fall"}</span><strong>${escapeHtml(item.title)}</strong><small>Spuren lesen und kombinieren →</small></button>`).join("")}</div></section>`;}
+function caseView(id){const item=detectiveCases.find(entry=>entry.id===id);if(!item)return notFoundView();const result=detectiveResult?.id===id?detectiveResult:null;return `<section class="view"><p class="eyebrow">Mini-Fall</p><h1>${escapeHtml(item.title)}</h1><div class="case-file"><p>${escapeHtml(item.intro)}</p><details><summary>Hinweis ansehen</summary><p>${escapeHtml(item.hint)}</p></details><h2>${escapeHtml(item.question)}</h2><div class="answers">${item.answers.map((answer,index)=>`<button class="answer${result&&index===item.correct?" correct":""}" data-action="case-answer" data-case="${item.id}" data-answer="${index}" ${result?"disabled":""}>${escapeHtml(answer)}</button>`).join("")}</div>${result?`<p class="feedback">${result.correct?"Richtig kombiniert! ":"Guter Versuch. "}${escapeHtml(item.solution)}</p><button class="primary-action" data-route="detective"><span>Weitere Fälle</span><span>→</span></button>`:""}</div></section>`;}
+
+function adventView(){const status=adventStatus();if(!status.active)return `<section class="view"><h1>Adventskalender</h1><p class="notice">Der Kalender erscheint nur im Dezember.</p></section>`;if(state.advent.year!==status.year)state.advent={year:status.year,opened:{}};return `<section class="view calendar-view"><p class="eyebrow">1. bis 24. Dezember</p><h1>Adventskalender</h1><p class="lead">Jeden Tag wird genau ein weiteres Türchen freigegeben.</p><div class="calendar-grid">${Array.from({length:24},(_,i)=>{const day=i+1,opened=state.advent.opened[day],locked=day>status.unlocked;return `<button data-action="open-advent" data-day="${day}" class="calendar-door${opened?" opened":""}" ${locked?"disabled":""}><strong>${day}</strong><small>${locked?"🔒":opened?escapeHtml(opened):"Öffnen"}</small></button>`;}).join("")}</div></section>`;}
+function easterView(){const event=getEasterEvent();if(!event.active)return `<section class="view"><h1>Ostereiersuche</h1><p class="notice">Sie beginnt 24 Tage vor Ostern und endet am Tag davor.</p></section>`;if(state.easter.year!==event.year)state.easter={year:event.year,attempts:{},basket:[]};const key=dateKey(new Date()),found=state.easter.attempts[key];return `<section class="view easter-view"><p class="eyebrow">Tag ${event.day} von 24</p><h1>Ostereiersuche</h1><p class="lead">Du hast jeden Tag einen Versuch. Wähle ein Versteck.</p><div class="egg-grid">${Array.from({length:6},(_,index)=>`<button data-action="find-egg" data-choice="${index}" ${found?"disabled":""} aria-label="Versteck ${index+1}">🌿<span>?</span></button>`).join("")}</div>${found?`<p class="notice egg-result">Gefunden: <strong>${escapeHtml(found)}</strong>. Morgen gibt es einen neuen Versuch.</p>`:""}<div class="basket"><h2>Mein Osterkörbchen</h2>${state.easter.basket.length?`<div class="basket-items">${state.easter.basket.map(item=>`<span title="${escapeHtml(item.date)}">🥚 ${escapeHtml(item.reward)}</span>`).join("")}</div>`:`<p>Noch ist das Körbchen leer.</p>`}</div></section>`;}
+
+function instructionsView(){return `<section class="view"><p class="eyebrow">Anleitung</p><h1>So geht's</h1><div class="steps"><div class="step"><h3>Lesen und Regal</h3><p>Mit ☆ stellst du ein Buch in dein persönliches Regal.</p></div><div class="step"><h3>Buchclub und Fanclub</h3><p>Wähle ein Kinderprofil mit Fantasienamen. Beiträge werden lokal gespeichert und auf Kontaktdaten geprüft.</p></div><div class="step"><h3>Quiz und Rangliste</h3><p>Für faire Sterne zählt je Buch nur dein bestes Ergebnis. Die öffentliche Online-Rangliste braucht später ein geschütztes Backend.</p></div><div class="step"><h3>Musik</h3><p>Die Musik startet nie von allein. Mit „♫ Aus/An“ schaltest du kurze, selbst erzeugte Klänge ein oder stumm.</p></div><div class="step"><h3>Freiwillige Extras</h3><p>Puzzle, Quiz und Detektivfälle sind freiwillig. Saisonaktionen erscheinen automatisch.</p></div><div class="step"><h3>Feedback</h3><p>Wir fragen nur nach dem Verlassen einer Geschichte: beim ersten und danach bei jedem fünften Mal. Überspringen ist möglich.</p></div></div><div class="continuity-card"><h2>Unsere Figurenwelt</h2><p>Neue Bilder sollen sich an den normalen „Die drei Punkte“-Büchern orientieren, nicht am Hunde-Crew-Spin-off. Die vorhandenen Originalbuchseiten bleiben die visuelle Referenz.</p><ul>${characterContinuity.map(entry=>`<li><strong>${escapeHtml(entry.name)}:</strong> ${escapeHtml(entry.look)}</li>`).join("")}</ul><p class="asset-note">Für neue exakte Figurenillustrationen werden freigegebene Originalvorlagen benötigt; diese App behauptet keine exakte Übereinstimmung neu erzeugter Bilder.</p></div></section>`;}
+function notFoundView(){return `<section class="view"><h1>Seite nicht gefunden</h1><button class="primary-action" data-route="home">Zur Startseite</button></section>`;}
+function showFeedbackDialog(){if(parseRoute().name!=="reader"){const dialog=document.querySelector("#feedbackDialog");if(dialog&&!dialog.open)dialog.showModal();}}
+
+function render(){const route=parseRoute(),book=route.id?bookById(route.id):null;document.body.dataset.season=getSeason();const views={home:homeView,books:booksView,shelf:shelfView,clubs:clubsView,bookclub:bookClubView,fanclub:fanClubView,leaderboard:leaderboardView,profile:()=>profileView(route.id),book:()=>detailView(book),reader:()=>readerView(book),quiz:()=>quizView(book),puzzle:puzzleView,detective:detectiveView,case:()=>caseView(route.id),advent:adventView,easter:easterView,instructions:instructionsView};app.innerHTML=(views[route.name]||notFoundView)();document.body.dataset.view=route.name;backButton.hidden=route.name==="home";document.querySelectorAll(".bottom-nav button").forEach(button=>button.classList.toggle("active",button.dataset.route===route.name||(["bookclub","fanclub","leaderboard","profile"].includes(route.name)&&button.dataset.route==="clubs")||(route.name==="book"&&button.dataset.route==="books")));window.scrollTo({top:0,behavior:"instant"});app.focus({preventScroll:true});if(lastRouteName==="reader"&&route.name!=="reader"){state.storyExits+=1;saveState();if(shouldAskForFeedback(state.storyExits))setTimeout(showFeedbackDialog,100);}lastRouteName=route.name;}
+
+function placePiece(cell){const piece=state.puzzle.tray[selectedPiece];if(!piece)return;const shape=SHAPES[piece.shape];if(!canPlace(shape,cell))return;const board=[...state.puzzle.board],sx=cell%BOARD_SIZE,sy=Math.floor(cell/BOARD_SIZE);shape.forEach(([x,y])=>{board[(sy+y)*BOARD_SIZE+sx+x]=piece.color+1;});const lines=completedLines(board),cleared=new Set();lines.rows.forEach(row=>{for(let x=0;x<8;x+=1)cleared.add(row*8+x);});lines.columns.forEach(column=>{for(let y=0;y<8;y+=1)cleared.add(y*8+column);});cleared.forEach(index=>{board[index]=0;});const gained=shape.length*10+(lines.rows.length+lines.columns.length)*100;state.puzzle.board=board;state.puzzle.score+=gained;state.puzzle.total+=gained;state.puzzle.best=Math.max(state.puzzle.best,state.puzzle.score);state.puzzle.tray[selectedPiece]=null;if(state.puzzle.tray.every(entry=>!entry)){state.puzzle.tray=makeTray();selectedPiece=0;}else selectedPiece=state.puzzle.tray.findIndex(Boolean);saveState();render();}
+
+document.addEventListener("click",event=>{
+  const routeButton=event.target.closest("[data-route]");if(routeButton)return go(routeButton.dataset.route);
+  const bookButton=event.target.closest("[data-book]");if(bookButton)return go(`book/${bookButton.dataset.book}`);
+  const action=event.target.closest("[data-action]");
+  if(action?.dataset.action==="toggle-music"){state.music.enabled=!state.music.enabled;saveState();configureMusic();if(state.music.enabled)playOwnChime();return;}
+  if(action?.dataset.action==="join-bookclub"){state.bookClub.joined=true;saveState();return go("profile/book");}
+  if(action?.dataset.action==="join-fanclub"){state.fanClub.joined=true;if(!state.fanClub.badges.includes("Offizieller Drei-Punkte-Fan"))state.fanClub.badges.push("Offizieller Drei-Punkte-Fan");saveState();return go("profile/fan");}
+  if(action?.dataset.action==="call-session"){state.bookClub.sessionNotice="Eine gemeinsame Sitzung wurde für die aktiven Mitglieder auf diesem Gerät einberufen.";saveState();return render();}
+  if(action?.dataset.action==="reply-post"){replyTarget={id:action.dataset.id,kind:action.dataset.kind};return render();}
+  if(action?.dataset.action==="like-fan-post"){if(!state.fanClub.joined)return;const id=action.dataset.id;if(!state.fanClub.likedPosts.includes(id)){state.fanClub.likedPosts.push(id);state.fanClub.fanStars+=1;saveState();}return render();}
+  if(action?.dataset.action==="ranking-scope"){state.leaderboard.scope=action.dataset.scope;saveState();return render();}
+  if(action?.dataset.action==="read")return go(`reader/${action.dataset.id}`);
+  if(action?.dataset.action==="favorite"){const id=action.dataset.id;state.favorites=state.favorites.includes(id)?state.favorites.filter(item=>item!==id):[...state.favorites,id];saveState();return render();}
+  if(action?.dataset.action==="quiz"){quizState={bookId:action.dataset.id,index:0,score:0,locked:false,awarded:false,earned:0};return go(`quiz/${action.dataset.id}`);}
+  if(action?.dataset.action==="restart-quiz"){quizState={bookId:action.dataset.id,index:0,score:0,locked:false,awarded:false,earned:0};return render();}
+  if(action?.dataset.action==="previous-page"){readerState.page=Math.max(1,readerState.page-1);return render();}
+  if(action?.dataset.action==="next-page"){const current=bookById(readerState.bookId);readerState.page=Math.min(current.pages.count,readerState.page+1);return render();}
+  if(action?.dataset.action==="select-piece"){selectedPiece=Number(action.dataset.index);return render();}
+  if(action?.dataset.action==="place-piece")return placePiece(Number(action.dataset.cell));
+  if(action?.dataset.action==="reset-puzzle"){state.puzzle.board=Array(64).fill(0);state.puzzle.tray=makeTray();state.puzzle.score=0;selectedPiece=0;saveState();return render();}
+  if(action?.dataset.action==="case-answer"){const item=detectiveCases.find(entry=>entry.id===action.dataset.case),correct=Number(action.dataset.answer)===item.correct;detectiveResult={id:item.id,correct};if(correct&&!state.detective.completed.includes(item.id))state.detective.completed.push(item.id);saveState();return render();}
+  if(action?.dataset.action==="open-advent"){const day=Number(action.dataset.day);if(!state.advent.opened[day])state.advent.opened[day]=adventRewards[(day-1)%adventRewards.length];saveState();return render();}
+  if(action?.dataset.action==="find-egg"){const eventInfo=getEasterEvent(),key=dateKey(new Date());if(!eventInfo.active||state.easter.attempts[key])return;const reward=easterRewards[(eventInfo.day+Number(action.dataset.choice))%easterRewards.length];state.easter.attempts[key]=reward;state.easter.basket.push({date:key,reward});saveState();return render();}
+  if(action?.dataset.action==="feedback"){state.feedback.push({exit:state.storyExits,rating:action.dataset.rating,at:new Date().toISOString()});saveState();document.querySelector("#feedbackDialog")?.close();return;}
+  if(action?.dataset.action==="skip-feedback"){document.querySelector("#feedbackDialog")?.close();return;}
+  const answer=event.target.closest("[data-answer]");if(!answer||quizState.locked||parseRoute().name!=="quiz")return;const currentBook=bookById(quizState.bookId),item=currentBook.quiz[quizState.index],selected=Number(answer.dataset.answer);quizState.locked=true;if(selected===item.correct)quizState.score+=1;document.querySelectorAll(".answer").forEach((button,index)=>{button.disabled=true;if(index===item.correct)button.classList.add("correct");else if(index===selected)button.classList.add("wrong");});document.querySelector(".feedback").textContent=selected===item.correct?item.explanation:`Fast! ${item.explanation}`;setTimeout(()=>{quizState.index+=1;quizState.locked=false;render();},1150);
+});
+
+document.addEventListener("submit",event=>{
+  const profileForm=event.target.closest("[data-profile-form]");
+  if(profileForm){event.preventDefault();const kind=profileForm.dataset.profileForm,club=kind==="fan"?state.fanClub:state.bookClub,data=new FormData(profileForm),result=validateNickname(data.get("nickname")),error=profileForm.querySelector(".form-error");if(!result.ok){error.textContent=result.message;return;}club.profile={nickname:result.value,avatar:String(data.get("avatar")||club.profile.avatar)};saveState();go(kind==="fan"?"fanclub":"bookclub");return;}
+  const postFormElement=event.target.closest("[data-community-form]");
+  if(!postFormElement)return;event.preventDefault();const kind=postFormElement.dataset.communityForm,club=kind==="fan"?state.fanClub:state.bookClub;if(!club.joined)return;const data=new FormData(postFormElement),result=moderateChildPost(data.get("message")),error=postFormElement.querySelector(".form-error");if(!result.ok){error.textContent=result.message;return;}const post={id:`${kind}-${Date.now()}`,avatar:club.profile.avatar,nickname:club.profile.nickname,text:result.value,replies:[],likes:0},parent=postFormElement.dataset.parent;if(parent){club.replies[parent]=[...(club.replies[parent]||[]),post];replyTarget=null;}else club.posts.unshift(post);if(kind==="fan"){club.fanStars+=2;if(!club.badges.includes("Erster Kommentar"))club.badges.push("Erster Kommentar");}saveState();render();
+});
+
+backButton.addEventListener("click",()=>history.back());window.addEventListener("hashchange",render);configureMusic();render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(registration=>registration.update()).catch(()=>{});

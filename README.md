@@ -1,6 +1,33 @@
 # Die drei Punkte - Unsere Bücherwelt
 
-Mobile, statische Web-App für Kinderbücher. Sie bietet Buchauswahl, Buchdetails, einen PDF-Reader, Quizfragen mit Auswertung und eine Anleitung.
+Mobile, statische und werbefreie Web-App für Kinderbücher. Sie bietet Buchauswahl, persönliches Regal, PDF-Reader, Quizfragen, freiwillige Detektivfälle, Punkte-Puzzle und zeitgesteuerte Saisonaktionen.
+
+## Neue Bausteine in Version 6
+
+- Eigener Buchclub mit lokalem Beitritt, Kinderprofil, Beiträgen, Antworten und Sitzungsruf. Der Ruf zeigt für aktive Mitglieder auf diesem Gerät die dreifache „Wuff!“-Benachrichtigung.
+- Separater Fanclub mit „Fan werden!“, Kinderprofil, Kommentaren, Antworten, einmaligen Likes, Fan-Sternen und Abzeichen.
+- Profil-Assistent mit acht kindgerechten Avataren, Fantasienamen und Prüfung gegen private Angaben.
+- Lesequiz-Rangliste für Monat, Gesamt und Freunde. Nur die Verbesserung des besten Ergebnisses je Buch bringt weitere Sterne; Pokalplätze und Datenschutz-Hinweise sind integriert.
+- Kurze, selbst erzeugte Klänge sind ausschließlich opt-in, erklingen nur gelegentlich und lassen sich jederzeit stummschalten. Es gibt keine fremde Musikdatei und kein Autoplay.
+- Beiträge werden lokal auf Kontaktdaten und Social-Media-Namen geprüft. Eine echte öffentliche Kinder-Community braucht zusätzlich serverseitige Moderation und Eltern-/Betreiberkonzept.
+
+## Bereits vorhandene Bausteine
+
+- Dunkelblaues 8×8-Block-Puzzle mit Reihen-/Spaltenauflösung, Bestwert und freischaltbaren Quiz-/Story-Belohnungen.
+- Automatische Winter-/Advent-, Frühlings-/Oster-, Sommer- und Herbst-/Halloween-Motive bei unverändertem Grundlayout.
+- Adventskalender nur im Dezember; Türchen werden tageweise freigegeben.
+- Ostereiersuche an den 24 Tagen vor Ostersonntag, mit einem Versuch pro Tag und lokalem Osterkörbchen.
+- Persönliches Bücherregal und zuletzt gelesene Bücher (nur im lokalen Browser gespeichert).
+- Überspringbares Feedback ausschließlich nach dem Verlassen einer Geschichte: beim ersten und danach bei jedem fünften Verlassen.
+- Figurenleitfaden für die normale „Die drei Punkte“-Bildwelt. Neue exakte Figurenbilder brauchen geprüfte Originalvorlagen; es werden keine ungeprüften Übereinstimmungen behauptet.
+
+## Tests
+
+`npm test` prüft Saisonlogik, Advent, das 24-Tage-Osterfenster, Puzzle-Reihen/-Spalten, Feedback-Taktung, faire Quizsterne, Fantasienamen und den Schutz vor Kontaktdaten in Beiträgen. `npm run check` prüft die JavaScript-Syntax.
+
+## Lokale Demo und noch nötiges Backend
+
+Die App ist weiterhin statisch. Clubprofile, Beiträge, Antworten, Likes, Sterne, Abzeichen und die Rangliste werden nur im Browser (`localStorage`) gespeichert. Die sichtbaren anderen Clubmitglieder und Ranglistenplätze sind klar gekennzeichnete Beispieldaten. Für echte geräteübergreifende Clubs werden noch Authentifizierung mit Eltern-/Alterskonzept, Datenbank, serverseitige Moderationswarteschlange, Melde-/Sperrfunktionen, Benachrichtigungsdienst, Freundesbeziehungen und eine datenschutzrechtlich geprüfte Rangliste benötigt.
 
 ## Bücher ergänzen
 

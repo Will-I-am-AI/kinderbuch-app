@@ -1,13 +1,43 @@
-const CACHE = "buecherwelt-v3-design";
-const CORE = ["./", "./index.html", "./styles.css", "./app.js", "./data/books.js", "./manifest.webmanifest"];
+const CACHE = "buecherwelt-v6-clubs";
+const CORE = ["./", "./index.html", "./styles.css?v=20261205-6", "./app.js?v=20261205-6", "./data/books.js?v=20261205-5", "./data/world.js?v=20261205-5", "./lib/features.js?v=20261205-6", "./manifest.webmanifest"];
 
-self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE))));
-self.addEventListener("activate", (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim())));
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then(async (cache) => {
+    await Promise.all(CORE.map(async (path) => {
+      const response = await fetch(new Request(path, { cache: "reload" }));
+      if (!response.ok) throw new Error(`App-Datei nicht verfügbar: ${path}`);
+      await cache.put(path, response);
+    }));
+    await self.skipWaiting();
+  }));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((key) => key.startsWith("buecherwelt-") && key !== CACHE).map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(caches.match(event.request).then((cached) => cached || fetch(event.request).then((response) => {
-    const copy = response.clone();
-    caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-    return response;
-  }).catch(() => caches.match("./index.html"))));
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  const isAppFile = request.mode === "navigate" || /\.(?:html|css|js|webmanifest)$/.test(url.pathname);
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    if (!isAppFile) {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+    }
+    try {
+      const response = await fetch(request, isAppFile ? { cache: "no-cache" } : undefined);
+      if (response.ok && response.status === 200) await cache.put(request, response.clone());
+      return response;
+    } catch (error) {
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      if (request.mode === "navigate") return (await cache.match("./index.html")) || Response.error();
+      throw error;
+    }
+  })());
 });
