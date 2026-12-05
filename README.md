@@ -2,6 +2,11 @@
 
 Mobile, statische und werbefreie Web-App für Kinderbücher. Sie bietet Buchauswahl, persönliches Regal, PDF-Reader, Quizfragen, freiwillige Detektivfälle, Punkte-Puzzle und zeitgesteuerte Saisonaktionen.
 
+## Neue Bücher in Version 7
+
+- „Die Hunde-Crew - Lottes großer Fall“ ist jetzt als vollständiges 30-seitiges Buch mit PDF, mobilem Seitenreader, Cover und Lesequiz enthalten.
+- „Die drei Punkte & die Hunde-Crew - Unser großes Witzebuch“ ist als 31-seitiges Lese- und Mitmachbuch mit eigenen Sprechblasen, PDF, Reader und Quiz enthalten.
+
 ## Neue Bausteine in Version 6
 
 - Eigener Buchclub mit lokalem Beitritt, Kinderprofil, Beiträgen, Antworten und Sitzungsruf. Der Ruf zeigt für aktive Mitglieder auf diesem Gerät die dreifache „Wuff!“-Benachrichtigung.
@@ -38,7 +43,7 @@ Die App ist weiterhin statisch. Clubprofile, Beiträge, Antworten, Likes, Sterne
 5. Nur dann `audio` eintragen, wenn eine echte Audiodatei vorhanden ist.
 6. Quizfragen werden pro Buch im Feld `quiz` verwaltet.
 
-Hunde-Crew Teil 2 wurde aus dem Originalchat importiert: 30 Buchseiten und die vollständige PDF. Teil 1 ist angelegt; dessen Datei wird noch ergänzt.
+Beide Hunde-Crew-Fälle sind mit jeweils 30 Buchseiten und vollständiger PDF enthalten. Zusätzlich ist das 31-seitige Witzebuch verfügbar.
 
 ## Designvorlage
 

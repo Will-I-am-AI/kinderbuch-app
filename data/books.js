@@ -37,13 +37,33 @@ export const books = [
     series: "Die Hunde-Crew - Teil 1",
     title: "Lottes großer Fall",
     shortTitle: "Lottes großer Fall",
-    description: "Lotte ermittelt mit ihrer Hunde-Crew. Die Buchdatei wird noch ergänzt.",
+    description: "Lotte, Ellie und Amy verfolgen Keks-Spuren und suchen einen verschwundenen Schatz. Ein vollständiger Hunde-Crew-Fall auf 30 Seiten.",
     cover: "linear-gradient(145deg, #be684b, #efb45e)",
-    pdf: null,
-    pages: null,
+    coverImage: "assets/pages/hunde-crew-1/page-01.jpg",
+    pdf: "assets/books/hunde-crew-1.pdf",
+    pages: { path: "assets/pages/hunde-crew-1/page-", count: 30, digits: 2, extension: ".jpg" },
     audio: null,
-    available: false,
-    quiz: []
+    available: true,
+    quiz: [
+      {
+        question: "Wer gehört zu Lottes Hunde-Crew?",
+        answers: ["Lotte, Ellie und Amy", "Mathilda, Katja und Emily", "Drei Katzen"],
+        correct: 0,
+        explanation: "Richtig - Lotte löst den Fall gemeinsam mit Ellie und Amy."
+      },
+      {
+        question: "Welche Spur verfolgt die Hunde-Crew?",
+        answers: ["Eine Keks-Spur", "Eine Reifenspur", "Eine Farbspur"],
+        correct: 0,
+        explanation: "Genau: Die verdächtige Keks-Spur führt die Crew weiter."
+      },
+      {
+        question: "Was ist in Lottes großem Fall verschwunden?",
+        answers: ["Ein Schatz", "Ein Fahrrad", "Ein Schulranzen"],
+        correct: 0,
+        explanation: "Stimmt - die Hunde-Crew sucht den verschwundenen Schatz."
+      }
+    ]
   },
   {
     id: "hunde-crew-2",
@@ -58,6 +78,39 @@ export const books = [
     audio: null,
     available: true,
     quiz: []
+  },
+  {
+    id: "hunde-crew-witzebuch",
+    series: "Die drei Punkte & die Hunde-Crew",
+    title: "Unser großes Witzebuch",
+    shortTitle: "Witzebuch",
+    description: "Witze mit den drei Punkten und der Hunde-Crew plus leere Sprechblasen für eigene Ideen. Ein 31-seitiges Lese- und Mitmachbuch.",
+    cover: "linear-gradient(145deg, #6b3b91, #d982b5)",
+    coverImage: "assets/pages/witzebuch/page-01.jpg",
+    pdf: "assets/books/hunde-crew-witzebuch.pdf",
+    pages: { path: "assets/pages/witzebuch/page-", count: 31, digits: 2, extension: ".jpg" },
+    audio: null,
+    available: true,
+    quiz: [
+      {
+        question: "Wer erzählt in diesem Buch Witze?",
+        answers: ["Die drei Punkte und die Hunde-Crew", "Nur Konrad Voss", "Eine Piratenmannschaft"],
+        correct: 0,
+        explanation: "Richtig - beide Teams sorgen gemeinsam für die Witze."
+      },
+      {
+        question: "Was kannst du auf den Mitmachseiten selbst ergänzen?",
+        answers: ["Eigene Sprechblasen und Witze", "Eine Landkarte", "Noten für ein Lied"],
+        correct: 0,
+        explanation: "Genau: Die leeren Sprechblasen warten auf deine eigenen Ideen."
+      },
+      {
+        question: "Was ist der Lieblingssport der Hunde?",
+        answers: ["Pfötball", "Tennis", "Schwimmen"],
+        correct: 0,
+        explanation: "Pfötball - so lautet die Pointe im Witzebuch."
+      }
+    ]
   }
 ];
 

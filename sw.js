@@ -1,5 +1,5 @@
-const CACHE = "buecherwelt-v6-clubs";
-const CORE = ["./", "./index.html", "./styles.css?v=20261205-6", "./app.js?v=20261205-6", "./data/books.js?v=20261205-5", "./data/world.js?v=20261205-5", "./lib/features.js?v=20261205-6", "./manifest.webmanifest"];
+const CACHE = "buecherwelt-v7-books";
+const CORE = ["./", "./index.html", "./styles.css?v=20261205-7", "./app.js?v=20261205-7", "./data/books.js?v=20261205-7", "./data/world.js?v=20261205-5", "./lib/features.js?v=20261205-6", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {
