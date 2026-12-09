@@ -1,5 +1,5 @@
-const CACHE = "buecherwelt-v9-labyrinth";
-const CORE = ["./", "./index.html", "./styles.css?v=20261209-9", "./app.js?v=20261209-9", "./data/books.js?v=20261209-9", "./data/world.js?v=20261205-5", "./lib/features.js?v=20261205-6", "./manifest.webmanifest"];
+const CACHE = "buecherwelt-v10-spielewelt";
+const CORE = ["./", "./index.html", "./styles.css?v=20261209-10", "./app.js?v=20261209-10", "./data/books.js?v=20261209-10", "./data/world.js?v=20261205-5", "./lib/features.js?v=20261205-6", "./lib/games.js?v=20261209-10", "./lib/botti.js?v=20261209-10", "./lib/gold-game.js?v=20261209-10", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then(async (cache) => {

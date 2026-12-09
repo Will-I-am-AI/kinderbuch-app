@@ -7,7 +7,7 @@
     <meta name="description" content="Die drei Punkte - Unsere Bücherwelt: Kinderbücher lesen und Quizfragen lösen." />
     <title>Die drei Punkte - Unsere Bücherwelt</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=20261209-9" />
+    <link rel="stylesheet" href="styles.css?v=20261209-10" />
   </head>
   <body>
     <div class="app-shell">
@@ -31,6 +31,22 @@
       </nav>
     </div>
 
+    <button class="botti-button" id="bottiButton" aria-controls="bottiPanel" aria-expanded="false">
+      <span class="botti-cloud" aria-hidden="true"><span class="botti-glasses"><i></i><i></i></span><span class="botti-smile">⌣</span></span>
+      <span class="visually-hidden">Botti, den Wissensspeicher, öffnen</span>
+    </button>
+
+    <aside class="botti-panel" id="bottiPanel" aria-label="Botti Wissensspeicher" hidden>
+      <header><div class="botti-mini" aria-hidden="true">☁️</div><div><strong>Botti · Wissensspeicher</strong><small>Hinweise statt Vorsagen</small></div><button data-action="botti-close" aria-label="Botti schließen">×</button></header>
+      <form id="bottiForm">
+        <div class="botti-options"><label>Für wen?<select name="grade"><option>1. Klasse</option><option>2. Klasse</option><option selected>3. Klasse</option><option>4. Klasse</option><option>5. Klasse</option><option>6. Klasse</option><option>7. Klasse</option><option>8. Klasse</option><option>9. Klasse</option><option>10. Klasse</option><option>Arbeit</option></select></label><label>Thema<select name="subject"><option>Allgemeines Wissen</option><option>Mathe</option><option>Deutsch</option><option>Englisch</option><option>Bücher und Spiele</option></select></label></div>
+        <label>Was möchtest du wissen?<textarea name="question" maxlength="240" required placeholder="Zum Beispiel: Wie komme ich im Labyrinth weiter?"></textarea></label>
+        <button class="primary-action" type="submit"><span>Botti fragen</span><span>☁️</span></button>
+      </form>
+      <div class="botti-answer" id="bottiAnswer" aria-live="polite"></div>
+      <p class="botti-privacy">Offline und privat: Fragen verlassen dieses Gerät nicht. Freies Online-Wissen ist noch nicht verbunden.</p>
+    </aside>
+
     <dialog id="feedbackDialog" class="feedback-dialog" aria-labelledby="feedbackTitle">
       <p class="eyebrow">Nur nach dem Lesen</p>
       <h2 id="feedbackTitle">Wie war die Geschichte?</h2>
@@ -44,6 +60,6 @@
     </dialog>
 
     <noscript>Bitte aktiviere JavaScript, damit die Bücherwelt funktioniert.</noscript>
-    <script type="module" src="app.js?v=20261209-9"></script>
+    <script type="module" src="app.js?v=20261209-10"></script>
   </body>
 </html>

@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check app.js && node --check lib/features.js && node --check data/world.js"
+    "check": "node --check app.js && node --check lib/features.js && node --check lib/games.js && node --check lib/botti.js && node --check lib/gold-game.js && node --check data/world.js"
   }
 }

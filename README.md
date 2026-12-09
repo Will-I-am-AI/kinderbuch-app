@@ -2,6 +2,15 @@
 
 Mobile, statische und werbefreie Web-App für Kinderbücher. Sie bietet Buchauswahl, persönliches Regal, PDF-Reader, Quizfragen, freiwillige Detektivfälle, Punkte-Puzzle und zeitgesteuerte Saisonaktionen.
 
+## Spielewelt und Botti in Version 10
+
+- Der bisherige Startpunkt „Punkte-Puzzle“ heißt jetzt „Spielewelt“ und öffnet eine eigene Spielebibliothek.
+- Das Punkte-Puzzle bleibt als erstes Spiel vollständig erhalten.
+- „Lottes magische Labyrinthe“ bietet zwei Level, drei Leben, eine eigene Spielfigur mit Fantasienamen, drei Sternrätsel pro Level und freischaltbare Belohnungen.
+- Im „Goldkugel-Abenteuer“ werden mit Finger oder Maus glatte, runde Tunnel durch eine zusammenhängende Sandfläche gegraben. Sechs physikalisch fallende Kugeln müssen an Felsen vorbei in den LKW rollen; Münzen, Level und zwei Booster werden lokal gespeichert.
+- Botti schwebt als Wolken-Roboter über allen Bereichen. Der lokale Wissensspeicher hilft bei Rechenaufgaben, App-Navigation, Büchern und Spielen nach dem Prinzip „erst ein Tipp, dann ein weiterer Tipp, Lösung nur auf Wunsch“.
+- Botti versendet keine Fragen. Für wirklich freie Wissensfragen, Spracheingabe, Aufgabenfotos und geräteübergreifende Hilfe wird später ein geschütztes Backend benötigt.
+
 ## Neues Buch in Version 9
 
 - „Das geheimnisvolle Labyrinth“ ist als vollständiges 29-seitiges Abenteuer mit Mathilda, Emily, Katja und Lotte enthalten.
