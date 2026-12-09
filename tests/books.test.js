@@ -2,9 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { books, bookById } from "../data/books.js";
 
-test("library contains all seven available books", () => {
-  assert.equal(books.length, 7);
+test("library contains all eight available books", () => {
+  assert.equal(books.length, 8);
   assert.equal(books.every((book) => book.available), true);
+});
+
+test("mystery labyrinth has PDF, 29 pages and quiz", () => {
+  const book = bookById("geheimnisvolles-labyrinth");
+  assert.equal(book.pdf, "assets/books/die-drei-punkte-geheimnisvolles-labyrinth.pdf");
+  assert.equal(book.pages.count, 29);
+  assert.equal(book.quiz.length, 3);
 });
 
 test("three additional Drei-Punkte stories are complete", () => {

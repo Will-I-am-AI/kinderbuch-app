@@ -2,6 +2,11 @@
 
 Mobile, statische und werbefreie Web-App für Kinderbücher. Sie bietet Buchauswahl, persönliches Regal, PDF-Reader, Quizfragen, freiwillige Detektivfälle, Punkte-Puzzle und zeitgesteuerte Saisonaktionen.
 
+## Neues Buch in Version 9
+
+- „Das geheimnisvolle Labyrinth“ ist als vollständiges 29-seitiges Abenteuer mit Mathilda, Emily, Katja und Lotte enthalten.
+- Original-PDF, mobiler Seitenreader, echtes Cover und drei Quizfragen sind in der Bibliothek verfügbar.
+
 ## Neue Bücher in Version 8
 
 - „Der Weihnachtsfall - Ellie und Amy sind verschwunden“ mit 31 Seiten.

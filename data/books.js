@@ -165,6 +165,39 @@ export const books = [
     ]
   },
   {
+    id: "geheimnisvolles-labyrinth",
+    series: "Die drei Punkte",
+    title: "Das geheimnisvolle Labyrinth",
+    shortTitle: "Geheimnisvolles Labyrinth",
+    description: "Mathilda, Emily, Katja und Lotte folgen einem geheimnisvollen Zettel durch Schuppen, Strohballen und verborgene Spuren. Ein illustriertes Abenteuer auf 29 Seiten.",
+    cover: "linear-gradient(145deg, #173650, #d6a649)",
+    coverImage: "assets/pages/geheimnisvolles-labyrinth/page-01.jpg",
+    pdf: "assets/books/die-drei-punkte-geheimnisvolles-labyrinth.pdf",
+    pages: { path: "assets/pages/geheimnisvolles-labyrinth/page-", count: 29, digits: 2, extension: ".jpg" },
+    audio: null,
+    available: true,
+    quiz: [
+      {
+        question: "Wie heißt das neue Abenteuer der drei Punkte?",
+        answers: ["Das geheimnisvolle Labyrinth", "Der verschwundene Leuchtturm", "Die Schatzinsel"],
+        correct: 0,
+        explanation: "Richtig - das Abenteuer heißt Das geheimnisvolle Labyrinth."
+      },
+      {
+        question: "Wo beginnt die geheimnisvolle Spur?",
+        answers: ["Im Gartenschuppen", "Im Schwimmbad", "In einer Bibliothek"],
+        correct: 0,
+        explanation: "Genau: Im Gartenschuppen entdecken die Mädchen den ersten Hinweis."
+      },
+      {
+        question: "Wer begleitet Mathilda, Emily und Katja?",
+        answers: ["Lotte", "Ein Papagei namens Max", "Niemand"],
+        correct: 0,
+        explanation: "Lotte ist bei der Suche im geheimnisvollen Labyrinth dabei."
+      }
+    ]
+  },
+  {
     id: "hunde-crew-2",
     series: "Die Hunde-Crew - Teil 2",
     title: "Das Gespenst vom Gartenschuppen",
